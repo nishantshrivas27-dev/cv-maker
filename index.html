@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aryan Khangar - Mechatronics CV</title>
+    <style>
+        :root { --primary: #2c3e50; --accent: #3498db; --text: #333; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: var(--text); background: #f0f2f5; margin: 0; display: flex; }
+        
+        /* Left Side: Input */
+        .input-panel { width: 35%; height: 100vh; background: #fff; padding: 25px; overflow-y: auto; border-right: 2px solid #ddd; box-shadow: 2px 0 10px rgba(0,0,0,0.1); }
+        
+        /* Right Side: Preview */
+        .preview-panel { width: 65%; height: 100vh; padding: 50px; overflow-y: auto; display: flex; justify-content: center; }
+        
+        .cv-page { background: white; width: 210mm; min-height: 297mm; padding: 20mm; box-shadow: 0 0 15px rgba(0,0,0,0.2); }
+
+        /* CV Elements */
+        .header { text-align: center; border-bottom: 3px solid var(--primary); padding-bottom: 10px; margin-bottom: 20px; }
+        .header h1 { margin: 0; color: var(--primary); text-transform: uppercase; letter-spacing: 2px; }
+        .contact-info { font-size: 0.9em; margin-top: 5px; }
+        
+        .section-title { background: #ecf0f1; padding: 5px 10px; color: var(--primary); font-weight: bold; text-transform: uppercase; margin-top: 20px; border-left: 5px solid var(--accent); }
+        
+        .item { margin-bottom: 15px; }
+        .item-header { display: flex; justify-content: space-between; font-weight: bold; color: #444; }
+        .item-sub { font-style: italic; color: #666; font-size: 0.95em; }
+        .skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.85em; }
+
+        @media print {
+            .input-panel { display: none; }
+            .preview-panel { width: 100%; padding: 0; }
+            .cv-page { box-shadow: none; margin: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="input-panel">
+    <h2>CV Customizer</h2>
+    <p><small>Edit values to see changes in real-time.</small></p>
+    
+    <label>Summary</label>
+    <textarea id="in-summary" rows="3" style="width:100%" oninput="renderCV()">Mechatronics Engineer skilled in automation, robotics, and SolidWorks.</textarea>
+
+    <label>Add Education (Format: Year | School | Degree | %)</label>
+    <textarea id="in-edu" rows="5" style="width:100%; margin-top:10px;" oninput="renderCV()">
+2025 | Oriental Institute of Science & Technology | B.Tech (ECE) | 64.41%
+2021 | St Xavier's Senior Secondary | 12th Grade | 84%
+2019 | St Xavier's Senior Secondary | 10th Grade | 78%</textarea>
+
+    <button onclick="window.print()" style="margin-top:20px; width:100%; padding:10px; background:var(--accent); color:white; border:none; border-radius:4px; cursor:pointer;">Download PDF</button>
+</div>
+
+<div class="preview-panel">
+    <div class="cv-page" id="cv-content">
+        </div>
+</div>
+
+<script>
+    function renderCV() {
+        const summary = document.getElementById('in-summary').value;
+        const eduRaw = document.getElementById('in-edu').value;
+
+        // Sorting Logic: Convert to array, sort by Year (descending)
+        const eduSorted = eduRaw.split('\n')
+            .filter(line => line.includes('|'))
+            .map(line => {
+                const [year, school, degree, grade] = line.split('|').map(s => s.trim());
+                return { year, school, degree, grade };
+            })
+            .sort((a, b) => b.year - a.year); // This ensures proper chronology
+
+        const cvHTML = `
+            <div class="header">
+                <h1>ARYAN KHANGAR</h1>
+                <div class="contact-info">
+                    Mechatronics Engineer | aryan.khangar09@gmail.com | +91-96912 62213
+                </div>
+            </div>
+
+            <div class="section-title">Summary</div>
+            <p>${summary}</p>
+
+            <div class="section-title">Education & Training</div>
+            ${eduSorted.map(e => `
+                <div class="item">
+                    <div class="item-header">
+                        <span>${e.school}</span>
+                        <span>${e.year}</span>
+                    </div>
+                    <div class="item-sub">${e.degree} — ${e.grade}</div>
+                </div>
+            `).join('')}
+
+            <div class="section-title">Technical Skills</div>
+            <div class="skills-grid">
+                <div><strong>Automation:</strong> SCADA, PLC (TIA Portal), HMI Design</div>
+                <div><strong>Robotics:</strong> ABB Robot Studio, 6-Axis Articulated</div>
+                <div><strong>CAD/Design:</strong> SolidWorks, AutoCAD, Automation Studio</div>
+                <div><strong>Electronics:</strong> Arduino, ESP-32, Micro-controllers</div>
+            </div>
+
+            <div class="section-title">Key Projects</div>
+            <div class="item">
+                <div class="item-header">Arduino CNC Drawing Machine</div>
+                <p style="font-size:0.9em; margin:0;">Executed automated drawing tasks with precise plotting and motion control.</p>
+            </div>
+            <div class="item">
+                <div class="item-header">Conveyor Belt Object Sorting</div>
+                <p style="font-size:0.9em; margin:0;">Automated system using PLC and color sensors for real-time pneumatic actuation.</p>
+            </div>
+        `;
+
+        document.getElementById('cv-content').innerHTML = cvHTML;
+    }
+
+    // Initial Load
+    renderCV();
+</script>
+
+</body>
+</html>
